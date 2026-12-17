@@ -17,6 +17,12 @@
 <!--    子模块-->
     <modules>
         <module>UserService</module>
+        <module>AiService</module>
+        <module>RedPacketService</module>
+        <module>Common</module>
+        <module>GateWay</module>
+        <module>OfflineDataService</module>
+        <module>RealTimeService</module>
     </modules>
     <packaging>pom</packaging>
 
