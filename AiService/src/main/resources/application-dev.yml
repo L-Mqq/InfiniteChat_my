@@ -12,12 +12,12 @@ spring:
     username: root
     password: gK3T9n%q2M@j7Z4
 pgvector:
-  database: dp
+  database: infiniteChat
   host: localhost
   port : 54328
   user: root
   password: e65K4t7z1
-  table: dp_embedding
+  table: infiniteChat_embedding
 
 rag:
   docs-path: AiService/src/main/resources/docs
