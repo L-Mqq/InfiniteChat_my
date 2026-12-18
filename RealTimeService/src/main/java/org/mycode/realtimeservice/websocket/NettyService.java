@@ -12,9 +12,12 @@ import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolHandler;
 import io.netty.util.NettyRuntime;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 @Configuration
+@RequiredArgsConstructor
 public class NettyService {
 
     private final int port = 9101;
@@ -22,6 +25,8 @@ public class NettyService {
     private final NioEventLoopGroup bossGroup = new NioEventLoopGroup(1);
 
     private final NioEventLoopGroup workerGroup = new NioEventLoopGroup(NettyRuntime.availableProcessors() * 2);
+
+    private StringRedisTemplate stringRedisTemplate;
 
     //启动服务
     @PostConstruct
@@ -44,6 +49,8 @@ public class NettyService {
                         pipeline.addLast(new HttpServerCodec());
                         //限制长度
                         pipeline.addLast(new HttpObjectAggregator(65536));
+                        //给每个新连接的 Pipeline 加入 WebSocket 身份验证处理器
+                        pipeline.addLast(new WebSocketAuthHeader(stringRedisTemplate));
                         //请求地址
                         pipeline.addLast(new WebSocketServerProtocolHandler("/ws/netty"));
                         //处理器

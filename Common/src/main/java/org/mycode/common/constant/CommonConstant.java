@@ -17,4 +17,12 @@ public class CommonConstant {
     public static final TimeUnit ACCESS_TOKEN_UNIT = TimeUnit.MINUTES; // 分钟
 
     public static final TimeUnit REFRESH_TOKEN_UNIT = TimeUnit.DAYS; // 天
+
+    //kafka
+    public static final String KAFKA_MESSAGE_TOPIC_STORE = "store-topic";
+
+    public static final String KAFKA_MESSAGE_TOPIC_PUSH = "message-topic";
+
+    //redis uri
+    public static final String REDIS_NETTY_URI = "nettyUri";
 }

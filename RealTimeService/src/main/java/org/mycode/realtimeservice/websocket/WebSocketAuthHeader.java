@@ -38,9 +38,9 @@ public class WebSocketAuthHeader extends ChannelInboundHandlerAdapter {
                 }
 
                 String storedToken = stringRedisTemplate.opsForValue().get(CommonConstant.ACCESS_TOKEN_PREFIX + userId);
-                if (StringUtils.isEmpty(storedToken) || !authHeader.equals(storedToken)) {
-                    ctx.close();
-                    return;
+                    if (StringUtils.isEmpty(storedToken) || !authHeader.equals(storedToken)) {
+                        ctx.close();
+                        return;
                 }
 
                 // 3. 绑定用户与 channel
