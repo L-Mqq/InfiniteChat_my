@@ -45,7 +45,7 @@ public class NettyService {
                         //限制长度
                         pipeline.addLast(new HttpObjectAggregator(65536));
                         //请求地址
-                        pipeline.addLast(new WebSocketServerProtocolHandler("/ws/netty/"));
+                        pipeline.addLast(new WebSocketServerProtocolHandler("/ws/netty"));
                         //处理器
                         pipeline.addLast(new WebSocketHandler());
                     }

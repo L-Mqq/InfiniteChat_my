@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 public class WebSocketHandler  extends SimpleChannelInboundHandler<TextWebSocketFrame> {
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, TextWebSocketFrame msg) throws Exception {
-
+        System.out.println(msg.text());
     }
 
     @Override
