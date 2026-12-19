@@ -9,12 +9,15 @@ import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.handler.codec.http.HttpServerCodec;
 import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolHandler;
+import io.netty.handler.timeout.IdleStateHandler;
 import io.netty.util.NettyRuntime;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.kafka.core.KafkaTemplate;
 
 @Configuration
 @RequiredArgsConstructor
@@ -26,7 +29,9 @@ public class NettyService {
 
     private final NioEventLoopGroup workerGroup = new NioEventLoopGroup(NettyRuntime.availableProcessors() * 2);
 
-    private StringRedisTemplate stringRedisTemplate;
+    private final StringRedisTemplate stringRedisTemplate;
+
+    private final KafkaTemplate<String,String> kafkaTemplate;
 
     //启动服务
     @PostConstruct
@@ -38,6 +43,7 @@ public class NettyService {
 
         ServerBootstrap bootstrap = new ServerBootstrap();
         bootstrap.group(bossGroup,workerGroup)
+                //指定channel的类型
                 .channel(NioServerSocketChannel.class)
                 //客户端连接
                 .childHandler(new ChannelInitializer<SocketChannel>() {
@@ -45,6 +51,8 @@ public class NettyService {
                     @Override
                     protected void initChannel(SocketChannel channel) throws Exception {
                         ChannelPipeline pipeline = channel.pipeline();
+                        //读取空闲时间 只检测读的时间 也就是客户端是否活跃
+                        pipeline.addLast(new IdleStateHandler(60,0,0));
                         //解析 http
                         pipeline.addLast(new HttpServerCodec());
                         //限制长度
@@ -54,7 +62,7 @@ public class NettyService {
                         //请求地址
                         pipeline.addLast(new WebSocketServerProtocolHandler("/ws/netty"));
                         //处理器
-                        pipeline.addLast(new WebSocketHandler());
+                        pipeline.addLast(new WebSocketHandler(kafkaTemplate));
                     }
                 });
 
