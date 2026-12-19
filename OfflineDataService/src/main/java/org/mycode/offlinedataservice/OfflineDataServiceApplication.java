@@ -1,7 +1,10 @@
 package org.mycode.offlinedataservice;
 
+import cn.hutool.json.JSONUtil;
+import org.mycode.common.model.dto.MessageRequest;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.kafka.annotation.KafkaListener;
 
 @SpringBootApplication
 public class OfflineDataServiceApplication {

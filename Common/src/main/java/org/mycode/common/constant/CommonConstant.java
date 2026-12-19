@@ -19,8 +19,10 @@ public class CommonConstant {
     public static final TimeUnit REFRESH_TOKEN_UNIT = TimeUnit.DAYS; // 天
 
     //kafka
+    //存储主题
     public static final String KAFKA_MESSAGE_TOPIC_STORE = "store-topic";
 
+    //推送主题
     public static final String KAFKA_MESSAGE_TOPIC_PUSH = "message-topic";
 
     //redis uri
