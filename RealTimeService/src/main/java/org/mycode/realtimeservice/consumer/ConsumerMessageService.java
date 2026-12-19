@@ -62,7 +62,7 @@ public class ConsumerMessageService {
 
         messageResponse.setCreatedTime(FormatDateUtil.formatDate(messageRequest.getCreatedTime()));
 
-        return null;
+        return messageResponse;
     }
 
 
