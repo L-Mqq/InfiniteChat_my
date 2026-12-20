@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class ConsumerOfflineService {
 
+    //订阅信息
     @KafkaListener(topics = "store-topic",groupId = "infinite-chat-store-group")
 
     public void conusme(String message){
