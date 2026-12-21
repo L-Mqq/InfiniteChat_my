@@ -15,10 +15,14 @@ spring:
           starttls:
             enable: true
 
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:18375
+
 server:
-  port: 10010
-  servlet:
-    context-path: /api
+  port: 10020
+
 
 logging:
   level:

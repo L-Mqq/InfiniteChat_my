@@ -1,41 +1,70 @@
 package org.mycode.common.exception;
 
+import dev.langchain4j.guardrail.InputGuardrailException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.mycode.common.common.BaseResponse;
 import org.mycode.common.common.ErrorCode;
 import org.mycode.common.common.ResultUtils;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@RestControllerAdvice   //让这个类成为全局错误处理器 接收controller抛过来的错误
-@Slf4j  //自动生成 log 日志对象，方便记录异常
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * 全局异常处理器
+ */
+@RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
+
     @ExceptionHandler(BusinessException.class)
-    public BaseResponse<?>  businessExceptionHandler(BusinessException e) {
+    public BaseResponse<?> businessExceptionHandler(BusinessException e) {
         log.error("BusinessException", e);
         return ResultUtils.error(e.getCode(), e.getMessage());
     }
 
     @ExceptionHandler(RuntimeException.class)
-    public BaseResponse<?> runtimeExceptionHandler(RuntimeException e){
-        log.error("RuntimeException",e);
-        return ResultUtils.error(ErrorCode.SYSTEM_ERROR,"系统错误");
+    public BaseResponse<?> runtimeExceptionHandler(RuntimeException e) {
+        log.error("RuntimeException", e);
+        return ResultUtils.error(ErrorCode.SYSTEM_ERROR, "系统错误");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-
-    public BaseResponse<?> methodArgumentNotValidExceptionHandler(MethodArgumentNotValidException e){
-        log.error("MethodArgumentNotValidException",e);
-        String message = e.getAllErrors().get(0).getDefaultMessage();
-        return ResultUtils.error(ErrorCode.PARAMS_ERROR,message);
+    public BaseResponse<?> handleValidationException(MethodArgumentNotValidException ex) {
+        Map<String, String> errors = new HashMap<>();
+        ex.getBindingResult().getAllErrors().forEach(error -> {
+            String fieldName = ((FieldError) error).getField();
+            String message = error.getDefaultMessage();
+            errors.put(fieldName, message);
+        });
+        String message = errors.toString();
+        return ResultUtils.error(ErrorCode.INVALID_PARAMETER_ERROR, message);
     }
 
+
     @ExceptionHandler(ConstraintViolationException.class)
-    public BaseResponse<?> constraintViolationExceptionHandler(ConstraintViolationException e){
+    public BaseResponse<?> handleConstraintViolation(ConstraintViolationException e) {
         String message = e.getConstraintViolations().stream().map(ConstraintViolation::getMessage).findFirst().orElse("请求参数校验失败");
-        return ResultUtils.error(ErrorCode.PARAMS_ERROR,message);
+        return ResultUtils.error(ErrorCode.PARAMS_ERROR, message);
+    }
+
+    @ExceptionHandler(value = MissingServletRequestParameterException.class)
+    public BaseResponse<?> handlerMissingServletRequestParameterException(Exception e) {
+        log.error("缺少必填参数:{}", e.toString());
+        return ResultUtils.error(ErrorCode.INVALID_PARAMETER_ERROR, "缺少必填参数");
+    }
+
+    @ExceptionHandler(InputGuardrailException.class)
+    public BaseResponse<?> inputGuardrailExceptionHandler(InputGuardrailException e) {
+        log.error("敏感词拦截: {}", e.getMessage());
+        // 直接从异常信息里获取提示内容返回给前端
+        // 或者统一返回 SENSITIVE_WORD_ERROR
+        return ResultUtils.error(ErrorCode.SENSITIVE_WORD_ERROR);
     }
 }

@@ -12,11 +12,11 @@ public class BusinessException extends RuntimeException {
 
 //   2.预设的错误码和错误信息
     public BusinessException(ErrorCode errorCode){
-            super(errorCode.getMessage());
-            this.code = errorCode.getCode();
+        super(errorCode.getMessage());
+        this.code = errorCode.getCode();
     }
 
-//    3.自定义错误信息
+    //    3.自定义错误信息
     public BusinessException(ErrorCode errorCode,String meaasge){
         super(meaasge);
         this.code = errorCode.getCode();
