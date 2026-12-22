@@ -52,7 +52,7 @@ public class NettyService {
                     protected void initChannel(SocketChannel channel) throws Exception {
                         ChannelPipeline pipeline = channel.pipeline();
                         //读取空闲时间 只检测读的时间 也就是客户端是否活跃
-                        pipeline.addLast(new IdleStateHandler(60,0,0));
+                        pipeline.addLast(new IdleStateHandler(600000,0,0));
                         //解析 http
                         pipeline.addLast(new HttpServerCodec());
                         //限制长度
