@@ -3,6 +3,7 @@ package org.mycode.realtimeservice.consumer;
 import cn.hutool.json.JSONUtil;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.mycode.common.constant.SessionTypeConstant;
 import org.mycode.common.model.dto.MessageRequest;
@@ -12,12 +13,18 @@ import org.mycode.realtimeservice.websocket.ChannelManager;
 import org.springframework.beans.BeanUtils;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
+import org.mycode.realtimeservice.client.UserServiceClient;
 
 import io.netty.channel.Channel;
+
+import java.util.List;
 
 @Service
 @Slf4j
 public class ConsumerMessageService {
+
+    @Resource
+    private UserServiceClient userServiceClient;
 
     //订阅 kafka消息
     @KafkaListener(
@@ -51,7 +58,11 @@ public class ConsumerMessageService {
 
     //群聊
     public void groupMessage(MessageRequest messageRequest){
-
+        List<Long> receiveUserIds = userServiceClient.getUserIdBySessionId(messageRequest.getSessionId());
+        MessageResponse messageResponse = createMessageResponse(messageRequest);
+        for (Long receiveUserId : receiveUserIds) {
+            pushMessageToUser(messageResponse, receiveUserId);
+        }
     }
 
     public MessageResponse createMessageResponse(MessageRequest messageRequest){
