@@ -1,6 +1,7 @@
 package org.mycode.common.model.vo;
 
 import lombok.Data;
+import org.mycode.common.model.dto.MessageBody;
 
 @Data
 public class MessageResponse {
@@ -34,4 +35,6 @@ public class MessageResponse {
 
 
     private Integer role;
+
+    private MessageBody body;
 }
