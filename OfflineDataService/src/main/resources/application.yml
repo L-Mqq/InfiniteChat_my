@@ -3,9 +3,9 @@ spring:
     name: OfflineDataService
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/infiniteChat?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://localhost:49152/InfiniteChat?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
     username: root
-    password: 1212
+    password: gK3T9n%q2M@j7Z4
   data:
     redis:
       database: 2
@@ -32,3 +32,17 @@ spring:
 server:
   port: 8101
 
+canal:
+  server:
+    host: localhost
+    port: 11111
+  destination: example
+  username: canal
+  password: canal
+  filter: ".*\\..*"
+  client:
+    heartbeat:
+      interval: 2000    # 心跳间隔(毫秒)
+      timeout: 3000    # 心跳超时(毫秒)
+    socket:
+      timeout: 6000    # socket超时(毫秒)
