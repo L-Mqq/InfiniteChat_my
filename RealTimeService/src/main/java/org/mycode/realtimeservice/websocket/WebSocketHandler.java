@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.mycode.common.constant.CommonConstant;
 import org.mycode.common.model.dto.MessageRequest;
 import org.mycode.realtimeservice.utils.SnowflakeDynamicUtil;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 
 import java.util.Date;
@@ -24,6 +25,8 @@ import java.util.Date;
 public class WebSocketHandler  extends SimpleChannelInboundHandler<TextWebSocketFrame> {
 
     private final KafkaTemplate<String,String> kafkaTemplate;
+
+    private final StringRedisTemplate stringRedisTemplate;
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, TextWebSocketFrame textWebSocketFrame) throws Exception {
@@ -145,6 +148,7 @@ public class WebSocketHandler  extends SimpleChannelInboundHandler<TextWebSocket
 
     @Override
     public void handlerRemoved(ChannelHandlerContext ctx) throws Exception {
+        clearChannel(ctx.channel());
         super.handlerRemoved(ctx);
         System.out.println("handler removed");
     }
@@ -160,6 +164,7 @@ public class WebSocketHandler  extends SimpleChannelInboundHandler<TextWebSocket
         try {
             if (userId != null){
                 ChannelManager.removeUserChannel(userId);
+                saveOfflineTime(userId);
             }
 
             ChannelManager.removeChannelUser(channel);
@@ -174,6 +179,19 @@ public class WebSocketHandler  extends SimpleChannelInboundHandler<TextWebSocket
                 channel.close();
             }
         }
+    }
+
+    /**
+     * 记录用户离线时间到 Redis
+     * <p>
+     * Key: user:{userId}:offline
+     * Value: 时间戳
+     */
+    private void saveOfflineTime(String userId) {
+        String key = CommonConstant.OFFLINE_KEY_REDIS + userId;
+        String timestamp = String.valueOf(System.currentTimeMillis());
+        stringRedisTemplate.opsForValue().set(key, timestamp);
+        log.debug("记录用户离线时间: userId={}, timestamp={}", userId, timestamp);
     }
 
 }

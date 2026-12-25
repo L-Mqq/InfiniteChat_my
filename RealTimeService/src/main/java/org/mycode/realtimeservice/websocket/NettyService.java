@@ -62,7 +62,7 @@ public class NettyService {
                         //请求地址
                         pipeline.addLast(new WebSocketServerProtocolHandler("/ws/netty"));
                         //处理器
-                        pipeline.addLast(new WebSocketHandler(kafkaTemplate));
+                        pipeline.addLast(new WebSocketHandler(kafkaTemplate,stringRedisTemplate));
                     }
                 });
 

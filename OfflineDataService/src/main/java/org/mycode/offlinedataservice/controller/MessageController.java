@@ -1,0 +1,34 @@
+package org.mycode.offlinedataservice.controller;
+
+import jakarta.annotation.Resource;
+import org.mycode.common.common.BaseResponse;
+import org.mycode.common.common.ResultUtils;
+import org.mycode.common.model.vo.MessageResponse;
+import org.mycode.offlinedataservice.model.dto.OfflineMessageRequest;
+import org.mycode.offlinedataservice.service.MessageService;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/message")
+public class MessageController {
+
+    @Resource
+    private MessageService messageService;
+
+    /**
+     * 获取离线消息（用户上线后调用）
+     *
+     * @return Map<sessionId, List<消息>>
+     */
+    @PostMapping("/offline")
+    public BaseResponse<Map<Long, List<MessageResponse>>> getOfflineMessages(
+            @RequestBody OfflineMessageRequest request) {
+        return ResultUtils.success(messageService.getOfflineMessages(request));
+    }
+}
