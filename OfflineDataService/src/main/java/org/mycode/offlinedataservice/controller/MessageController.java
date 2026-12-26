@@ -6,6 +6,7 @@ import org.mycode.common.common.ResultUtils;
 import org.mycode.common.model.vo.MessageResponse;
 import org.mycode.offlinedataservice.model.dto.HistoryMessageRequest;
 import org.mycode.offlinedataservice.model.dto.OfflineMessageRequest;
+import org.mycode.offlinedataservice.model.dto.SessionSummaryRequest;
 import org.mycode.offlinedataservice.service.MessageService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -40,5 +41,10 @@ public class MessageController {
     public BaseResponse<List<MessageResponse>> getHistoryMessages(
             @RequestBody HistoryMessageRequest request) {
         return ResultUtils.success(messageService.getHistoryMessages(request));
+    }
+
+    @PostMapping("/summary")
+    public BaseResponse<String> chatSummary(@RequestBody SessionSummaryRequest sessionSummaryRequest) {
+        return ResultUtils.success(messageService.getSummary(sessionSummaryRequest));
     }
 }

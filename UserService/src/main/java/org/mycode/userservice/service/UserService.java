@@ -10,6 +10,8 @@ import org.mycode.userservice.model.vo.LoginAndRegisterResponse;
 import org.mycode.userservice.model.vo.TokenResponse;
 import org.mycode.userservice.model.vo.UploadUrlResponse;
 
+import java.util.Map;
+
 /**
 * @author WIND
 * @description 针对表【user(用户表)】的数据库操作Service
@@ -34,4 +36,6 @@ public interface UserService extends IService<User> {
     UploadUrlResponse uploadUrl(String fileName) ;
 
     Boolean updateAvatar(UpdateAvatarRequest updateAvatarRequest);
+
+    Map<Long, String> getUserNickName(Long sessionId);
 }

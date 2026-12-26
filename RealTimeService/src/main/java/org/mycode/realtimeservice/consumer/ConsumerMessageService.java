@@ -1,19 +1,26 @@
 package org.mycode.realtimeservice.consumer;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.mycode.common.constant.CommonConstant;
 import org.mycode.common.constant.SessionTypeConstant;
+import org.mycode.common.model.dto.MessageBody;
 import org.mycode.common.model.dto.MessageRequest;
 import org.mycode.common.model.vo.MessageResponse;
 import org.mycode.common.utils.FormatDateUtil;
+import org.mycode.realtimeservice.client.AiServiceClient;
+import org.mycode.realtimeservice.utils.SnowflakeDynamicUtil;
 import org.mycode.realtimeservice.websocket.ChannelManager;
 import org.springframework.beans.BeanUtils;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.mycode.realtimeservice.client.UserServiceClient;
+import org.mycode.common.model.dto.ChatRequest;
 
 import io.netty.channel.Channel;
 
@@ -25,6 +32,12 @@ public class ConsumerMessageService {
 
     @Resource
     private UserServiceClient userServiceClient;
+
+    @Resource
+    private AiServiceClient aiServiceClient;
+
+    @Resource
+    private KafkaTemplate<String, String> kafkaTemplate;
 
     //订阅 kafka消息
     @KafkaListener(
@@ -43,7 +56,42 @@ public class ConsumerMessageService {
                 signalMessage(messageRequest);
         }else if (messageRequest.getSessionType() == SessionTypeConstant.GROUP_TYPE){
                 groupMessage(messageRequest);
+        }else if (messageRequest.getSessionType() == SessionTypeConstant.ROBOT_TYPE) {
+            aiSignalMessage(messageRequest);
         }
+    }
+
+
+    public void aiSignalMessage(MessageRequest messageRequest) {
+        MessageResponse messageResponse = createMessageResponse(messageRequest);
+        messageResponse.setMessageId(SnowflakeDynamicUtil.nextId());
+        // 获取 AI 回复
+        ChatRequest chatRequest = new ChatRequest();
+        chatRequest.setPrompt(messageRequest.getBody().getContent());
+        chatRequest.setSessionId(messageRequest.getSessionId());
+        chatRequest.setUserId(messageRequest.getSenderId());
+        String chat = aiServiceClient.chat(chatRequest);
+
+
+        MessageBody messageBody = messageResponse.getBody();
+        messageBody.setContent(chat);
+        messageResponse.setBody(messageBody);
+        messageResponse.setSenderId(CommonConstant.AI_ID);
+
+        pushMessageToUser(messageResponse, chatRequest.getUserId());
+        BeanUtil.copyProperties(messageResponse,messageRequest);
+
+        //存储topic
+        kafkaTemplate.send(CommonConstant.KAFKA_MESSAGE_TOPIC_STORE, JSONUtil.toJsonStr(messageRequest)).whenComplete((success, failure) -> {
+            if (failure != null) {
+                // 生产者生产失败
+                System.err.println("生产者生产失败: " + failure.getMessage());
+                // 记录日志、告警、补偿等
+            } else {
+                // 生产者生产成功
+                System.out.println("生产者生产成功，offset: " + success.getRecordMetadata().offset());
+            }
+        });
     }
 
     //单聊
