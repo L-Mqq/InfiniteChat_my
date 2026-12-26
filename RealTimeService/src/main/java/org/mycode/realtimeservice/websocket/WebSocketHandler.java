@@ -164,6 +164,7 @@ public class WebSocketHandler  extends SimpleChannelInboundHandler<TextWebSocket
         try {
             if (userId != null){
                 ChannelManager.removeUserChannel(userId);
+                //离线时记录时间
                 saveOfflineTime(userId);
             }
 

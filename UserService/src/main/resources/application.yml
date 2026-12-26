@@ -1,0 +1,50 @@
+server:
+  port: 8104
+
+spring:
+  application:
+    name: UserService
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:49152/InfiniteChat?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: gK3T9n%q2M@j7Z4
+  mail:
+    host: smtp.qq.com
+    port: 587
+    username: ee15018363386@qq.com
+    password:  ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true  #身份验证
+          starttls:
+            enable: true #加密
+
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:18375
+  data:
+    redis:
+      database: 2
+      host: localhost
+      port: 59000
+      password: e65K4t8w2
+      timeout: 30000
+
+
+
+mybatis-plus:
+  global-config:
+    db-config:
+      logic-delete-field: isDelete
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  configuration:
+    map-underscore-to-camel-case: true
+
+minio:
+  url: http://localhost:9000
+  access-key: minioadmin
+  secret-key: ChangeThis12345
