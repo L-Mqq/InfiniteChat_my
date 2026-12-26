@@ -5,7 +5,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 
-@SpringBootApplication(exclude = {RedisEmbeddingStoreAutoConfiguration.class})
+@SpringBootApplication(
+        exclude = {RedisEmbeddingStoreAutoConfiguration.class},
+        scanBasePackages = {"com.shanyangcode.aiservice", "org.mycode.common"}
+)
 public class AiServiceApplication {
 
     public static void main(String[] args) {

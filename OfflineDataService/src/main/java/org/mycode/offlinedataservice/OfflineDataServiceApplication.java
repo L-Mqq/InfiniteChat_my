@@ -7,7 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.kafka.annotation.KafkaListener;
 
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = {"org.mycode.offlinedataservice", "org.mycode.common"})
 @EnableFeignClients(basePackages = "org.mycode.offlinedataservice.client")
 public class OfflineDataServiceApplication {
 

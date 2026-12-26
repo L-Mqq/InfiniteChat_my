@@ -1,7 +1,5 @@
-package org.mycode.userservice.aop;
+package org.mycode.common.aop;
 
-import cn.hutool.core.date.StopWatch;
-import com.alibaba.nacos.common.utils.StringUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -11,19 +9,22 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-
-import java.util.Arrays;
+import org.springframework.util.StopWatch;
 import java.util.UUID;
+import org.apache.commons.lang3.StringUtils;
 
+/**
+ * 请求响应日志 AOP
+ **/
 @Aspect
 @Component
 @Slf4j
-//记录日志的工具
 public class LogInterceptor {
+
     /**
      * 执行拦截
      */
-    @Around("execution(* com.shanyangcode.initproject.controller.*.*(..))")
+    @Around("execution(* org.mycode..controller.*.*(..))")
     public Object doInterceptor(ProceedingJoinPoint point) throws Throwable {
         // 计时
         StopWatch stopWatch = new StopWatch();
@@ -36,7 +37,7 @@ public class LogInterceptor {
         String url = httpServletRequest.getRequestURI();
         // 获取请求参数
         Object[] args = point.getArgs();
-        String reqParam = "[" + StringUtils.join(Arrays.asList(args), ", ") + "]";
+        String reqParam = "[" + StringUtils.join(args, ", ") + "]";
         // 输出请求日志
         log.info("request start，id: {}, path: {}, ip: {}, params: {}", requestId, url, httpServletRequest.getRemoteHost(), reqParam);
         // 执行原方法
