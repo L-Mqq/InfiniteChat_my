@@ -15,6 +15,7 @@ import org.mycode.common.model.vo.MessageResponse;
 import org.mycode.common.utils.FormatDateUtil;
 import org.mycode.offlinedataservice.client.UserServiceClient;
 import org.mycode.offlinedataservice.mapper.MessageMapper;
+import org.mycode.offlinedataservice.model.dto.HistoryMessageRequest;
 import org.mycode.offlinedataservice.model.dto.OfflineMessageRequest;
 import org.mycode.offlinedataservice.model.entity.Message;
 import org.mycode.offlinedataservice.service.MessageService;
@@ -34,6 +35,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         message.setContent(messageRequest.getBody().getContent());
         message.setReplyId(messageRequest.getBody().getReplyId());
         ThrowUtils.throwIf(!this.save(message), ErrorCode.SYSTEM_ERROR);
+        log.info("消息已保存到MySQL, sessionId={}, messageId={}", message.getSessionId(), message.getMessageId());
     }
 
 
@@ -124,6 +126,77 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
             messages.add(JSON.parseObject(json, MessageResponse.class));
         }
         return messages;
+    }
+
+    // ==================== 历史消息查询（往上翻页） ====================
+
+    @Override
+    public List<MessageResponse> getHistoryMessages(HistoryMessageRequest request) {
+        Long sessionId = request.getSessionId();
+        Long beforeTime = request.getBeforeTime();
+        int limit = request.getLimit() != null ? request.getLimit() : CommonConstant.DEFAULT_LIMIT;
+
+        if (sessionId == null || beforeTime == null) {
+            return Collections.emptyList();
+        }
+
+        long hotBoundary = System.currentTimeMillis() - CommonConstant.SEVEN_DAYS_MILLIS;
+
+        List<MessageResponse> result = new ArrayList<>();
+
+        // 1. 如果 beforeTime 在热数据范围内，先查 Redis
+        if (beforeTime > hotBoundary) {
+            List<MessageResponse> redisMessages = getMessagesFromRedisBefore(sessionId, beforeTime, limit);
+            result.addAll(redisMessages);
+        }
+
+        // 2. Redis 不够，再查 MySQL
+        if (result.size() < limit) {
+            int remaining = limit - result.size();
+            // MySQL 查询的 beforeTime：取 Redis 最早消息的时间，或者原始 beforeTime
+            long mysqlBeforeTime = beforeTime > hotBoundary ? hotBoundary : beforeTime;
+
+            List<MessageResponse> mysqlMessages = getMessagesFromMySQLBefore(sessionId, mysqlBeforeTime, remaining);
+            result.addAll(mysqlMessages);
+        }
+
+        // 按时间倒序（新消息在前，符合往上翻页的习惯）
+        result.sort(Comparator.comparing(MessageResponse::getCreatedTime).reversed());
+        return result;
+    }
+
+    /**
+     * 从 Redis 获取指定时间之前的消息
+     */
+    private List<MessageResponse> getMessagesFromRedisBefore(Long sessionId, long beforeTime, int limit) {
+        String key = CommonConstant.SESSION_KEY_REDIS + sessionId;
+        // [0, beforeTime) 左闭右开
+        Set<String> messageJsonSet = stringRedisTemplate.opsForZSet()
+                .reverseRangeByScore(key, 0, beforeTime - 1, 0, limit);
+
+        if (messageJsonSet == null || messageJsonSet.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        List<MessageResponse> messages = new ArrayList<>();
+        for (String json : messageJsonSet) {
+            messages.add(JSON.parseObject(json, MessageResponse.class));
+        }
+        return messages;
+    }
+
+    /**
+     * 从 MySQL 获取指定时间之前的消息
+     */
+    private List<MessageResponse> getMessagesFromMySQLBefore(Long sessionId, long beforeTime, int limit) {
+        QueryWrapper<Message> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("session_id", sessionId)
+                .lt("created_time", new Date(beforeTime))
+                .orderByDesc("created_time")
+                .last("LIMIT " + limit);
+
+        List<Message> messages = messageMapper.selectList(queryWrapper);
+        return convertToResponses(messages);
     }
 
 

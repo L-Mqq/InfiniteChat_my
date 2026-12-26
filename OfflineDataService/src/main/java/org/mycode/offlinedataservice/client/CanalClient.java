@@ -281,7 +281,7 @@ public class CanalClient implements CommandLineRunner {
                 }
             });
 
-            log.debug("消息已存入Redis, sessionId={}, messageId={}",
+            log.info("消息已存入Redis, sessionId={}, messageId={}",
                     messageResponse.getSessionId(), messageResponse.getMessageId());
 
         } catch (Exception e) {

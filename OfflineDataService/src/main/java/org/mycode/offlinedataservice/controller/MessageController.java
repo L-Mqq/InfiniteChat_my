@@ -4,6 +4,7 @@ import jakarta.annotation.Resource;
 import org.mycode.common.common.BaseResponse;
 import org.mycode.common.common.ResultUtils;
 import org.mycode.common.model.vo.MessageResponse;
+import org.mycode.offlinedataservice.model.dto.HistoryMessageRequest;
 import org.mycode.offlinedataservice.model.dto.OfflineMessageRequest;
 import org.mycode.offlinedataservice.service.MessageService;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,5 +31,14 @@ public class MessageController {
     public BaseResponse<Map<Long, List<MessageResponse>>> getOfflineMessages(
             @RequestBody OfflineMessageRequest request) {
         return ResultUtils.success(messageService.getOfflineMessages(request));
+    }
+
+    /**
+     * 获取历史消息（往上翻页）
+     */
+    @PostMapping("/history")
+    public BaseResponse<List<MessageResponse>> getHistoryMessages(
+            @RequestBody HistoryMessageRequest request) {
+        return ResultUtils.success(messageService.getHistoryMessages(request));
     }
 }
